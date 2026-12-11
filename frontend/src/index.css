@@ -1,0 +1,161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Paleta clara (canais RGB) */
+  :root {
+    color-scheme: light;
+    --canvas: 233 237 244;
+    --surface: 255 255 255;
+    --slate-50: 248 250 252;
+    --slate-100: 241 245 249;
+    --slate-200: 220 226 236;
+    --slate-300: 203 213 225;
+    --slate-400: 148 163 184;
+    --slate-500: 100 116 139;
+    --slate-600: 71 85 105;
+    --slate-700: 51 65 85;
+    --slate-800: 30 41 59;
+    --slate-900: 15 23 42;
+    --brand-50: 238 242 255;
+    --brand-100: 224 231 255;
+    --brand-700: 55 72 200;
+    --red-50: 254 242 242;
+    --red-100: 254 226 226;
+    --red-200: 254 202 202;
+    --red-300: 252 165 165;
+    --red-700: 185 28 28;
+    --emerald-50: 236 253 245;
+    --emerald-100: 209 250 229;
+    --emerald-200: 167 243 208;
+    --emerald-300: 110 231 183;
+    --emerald-700: 4 120 87;
+    --amber-50: 255 251 235;
+    --amber-100: 254 243 199;
+    --amber-200: 253 230 138;
+    --amber-400: 251 191 36;
+    --amber-800: 146 64 14;
+    --amber-900: 120 53 15;
+  }
+
+  /* Paleta escura */
+  .dark {
+    color-scheme: dark;
+    --canvas: 5 7 12;
+    --surface: 21 27 41;
+    --slate-50: 27 34 50;
+    --slate-100: 35 43 61;
+    --slate-200: 50 60 82;
+    --slate-300: 68 80 105;
+    --slate-400: 100 112 136;
+    --slate-500: 140 151 173;
+    --slate-600: 170 180 199;
+    --slate-700: 203 210 224;
+    --slate-800: 226 232 240;
+    --slate-900: 243 246 250;
+    --brand-50: 30 36 72;
+    --brand-100: 40 49 98;
+    --brand-700: 165 180 252;
+    --red-50: 50 20 26;
+    --red-100: 69 26 32;
+    --red-200: 100 35 42;
+    --red-300: 127 45 52;
+    --red-700: 252 129 129;
+    --emerald-50: 12 44 36;
+    --emerald-100: 16 60 48;
+    --emerald-200: 20 83 66;
+    --emerald-300: 25 110 86;
+    --emerald-700: 74 222 160;
+    --amber-50: 48 36 12;
+    --amber-100: 66 48 14;
+    --amber-200: 92 66 18;
+    --amber-400: 180 130 30;
+    --amber-800: 252 211 77;
+    --amber-900: 253 230 138;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Barra de rolagem discreta nos dois temas */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--slate-300)) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgb(var(--slate-300));
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  body {
+    @apply bg-canvas text-slate-800 antialiased transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-surface shadow-card dark:shadow-card-dark;
+  }
+  /* Cabeçalho de tabelas e seções */
+  .table-head {
+    @apply border-b border-slate-200 bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+  .section-head {
+    @apply flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4;
+  }
+  /* Linha de lista/tabela com destaque ao passar o mouse */
+  .row {
+    @apply transition-colors hover:bg-brand-50/60;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+  .input {
+    @apply block w-full rounded-xl border border-slate-300 bg-surface px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 disabled:bg-slate-100;
+  }
+  .field-error {
+    @apply mt-1 text-xs text-red-700;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-sm shadow-brand-600/30 hover:from-brand-600 hover:to-brand-600;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-surface text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 text-white hover:bg-red-500;
+  }
+  .btn-ghost {
+    @apply btn px-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800;
+  }
+  .page-title {
+    @apply text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[1.75rem];
+  }
+  .page-subtitle {
+    @apply mt-1 text-sm leading-relaxed text-slate-500;
+  }
+  .section-title {
+    @apply text-base font-bold tracking-tight text-slate-900;
+  }
+  .section-subtitle {
+    @apply mt-0.5 text-xs text-slate-500;
+  }
+  /* Área de lista com rolagem e cabeçalho fixo */
+  .scroll-area {
+    @apply max-h-[60vh] overflow-y-auto overscroll-contain;
+  }
+  .scroll-area thead th,
+  .scroll-area .sticky-head {
+    @apply sticky top-0 z-10 bg-slate-50 shadow-[inset_0_-1px_0_rgb(var(--slate-200))];
+  }
+}
