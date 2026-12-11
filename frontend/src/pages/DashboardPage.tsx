@@ -1,20 +1,18 @@
-import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useDashboard } from '../api/dashboard';
-import { useDeleteTransaction, useTransactions } from '../api/transactions';
+import { useTransactions } from '../api/transactions';
 import { useAuth } from '../auth/AuthContext';
 import { errorMessage } from '../lib/api';
 import { currentMonth, formatDate, formatMoney, formatPercent, formatSignedMoney, isValidMonth, monthLabel } from '../lib/format';
 import { chartColors, useTheme } from '../lib/theme';
-import type { Dashboard, Transaction } from '../lib/types';
-import { ConfirmDialog } from '../components/ConfirmDialog';
+import type { Dashboard } from '../lib/types';
+import { CategoryBadge } from '../components/CategoryBadge';
 import { TransactionAvatar } from '../components/TransactionAvatar';
 import { MonthPicker } from '../components/MonthPicker';
 import { useQuickAdd } from '../components/QuickAdd';
 import { EmptyState, ErrorState, LoadingState } from '../components/States';
-import { useToast } from '../components/Toast';
-import { AlertIcon, ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, HomeIcon, PencilIcon, PlusIcon, TrashIcon, WalletIcon } from '../components/Icons';
+import { AlertIcon, ArrowDownIcon, ArrowUpIcon, ChevronRightIcon, HomeIcon, PlusIcon, WalletIcon } from '../components/Icons';
 import { PageHeader, SectionTitle } from '../components/PageHeader';
 
 export function DashboardPage() {
@@ -243,21 +241,7 @@ function DailyChart({ data }: { data: Dashboard }) {
 
 function RecentTransactions({ month }: { month: string }) {
   const quickAdd = useQuickAdd();
-  const toast = useToast();
-  const remove = useDeleteTransaction();
-  const [deleting, setDeleting] = useState<Transaction | null>(null);
   const { data, isLoading } = useTransactions({ month, page: 0, size: 6 });
-
-  const confirmDelete = () => {
-    if (!deleting) return;
-    remove.mutate(deleting.id, {
-      onSuccess: () => {
-        toast.success('Lançamento excluído.');
-        setDeleting(null);
-      },
-      onError: (err) => toast.error(errorMessage(err)),
-    });
-  };
 
   return (
     <section className="card overflow-hidden">
@@ -281,9 +265,45 @@ function RecentTransactions({ month }: { month: string }) {
         />
       )}
       {data && data.content.length > 0 && (
-        <ul className="scroll-area divide-y divide-slate-200">
+        <div className="scroll-area hidden md:block">
+          <table className="w-full text-sm">
+            <thead className="table-head">
+              <tr>
+                <th className="px-5 py-3 font-medium">Data</th>
+                <th className="px-4 py-3 font-medium">Descrição</th>
+                <th className="px-4 py-3 font-medium">Categoria</th>
+                <th className="px-5 py-3 text-right font-medium">Valor</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200">
+              {data.content.map((transaction) => (
+                <tr key={transaction.id} className="row">
+                  <td className="whitespace-nowrap px-5 py-3 text-slate-600">{formatDate(transaction.date)}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <TransactionAvatar transaction={transaction} />
+                      <div className="min-w-0">
+                        <p className="font-medium text-slate-800">{transaction.description}</p>
+                        <p className="text-xs text-slate-400">{transaction.source === 'IMPORT' ? 'Importada' : 'Manual'}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <CategoryBadge name={transaction.category?.name} color={transaction.category?.color} />
+                  </td>
+                  <td className={`whitespace-nowrap px-5 py-3 text-right font-semibold tabular-nums ${transaction.type === 'EXPENSE' ? 'text-red-700' : 'text-emerald-700'}`}>
+                    {formatSignedMoney(transaction.amount, transaction.type)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {data && data.content.length > 0 && (
+        <ul className="scroll-area divide-y divide-slate-200 md:hidden">
           {data.content.map((transaction) => (
-            <li key={transaction.id} className="row group flex items-center gap-3 px-5 py-3">
+            <li key={transaction.id} className="row flex items-center gap-3 px-5 py-3">
               <TransactionAvatar transaction={transaction} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-slate-800">{transaction.description}</p>
@@ -294,26 +314,10 @@ function RecentTransactions({ month }: { month: string }) {
               <p className={`whitespace-nowrap text-sm font-semibold tabular-nums ${transaction.type === 'EXPENSE' ? 'text-red-700' : 'text-emerald-700'}`}>
                 {formatSignedMoney(transaction.amount, transaction.type)}
               </p>
-              <div className="flex shrink-0 gap-0.5 md:opacity-0 md:transition md:group-hover:opacity-100 md:focus-within:opacity-100">
-                <button type="button" className="btn-ghost p-1.5" onClick={() => quickAdd.edit(transaction)} aria-label="Editar" title="Editar">
-                  <PencilIcon width={16} height={16} />
-                </button>
-                <button type="button" className="btn-ghost p-1.5 hover:text-red-600" onClick={() => setDeleting(transaction)} aria-label="Excluir" title="Excluir">
-                  <TrashIcon width={16} height={16} />
-                </button>
-              </div>
             </li>
           ))}
         </ul>
       )}
-      <ConfirmDialog
-        open={!!deleting}
-        title="Excluir lançamento"
-        message={`Deseja excluir "${deleting?.description ?? ''}"? Esta ação não pode ser desfeita.`}
-        loading={remove.isPending}
-        onConfirm={confirmDelete}
-        onClose={() => setDeleting(null)}
-      />
     </section>
   );
 }
