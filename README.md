@@ -2,7 +2,7 @@
 
 **Controle financeiro pessoal, simples e direto.**
 
-Registre receitas e despesas, importe o extrato do seu banco (OFX) e veja para onde vai o seu dinheiro todo mês.
+Registre receitas e despesas, importe o extrato do seu banco (OFX) e veja para onde vai o seu dinheiro todo mês!
 
 <p align="center">
   <img src="docs/dashboard.png" alt="Dashboard do Conta Certa" width="700">
